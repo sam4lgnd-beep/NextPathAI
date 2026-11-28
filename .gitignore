@@ -39,3 +39,11 @@ desktop.ini
 # Temporary files
 *.tmp
 *.bak
+
+# Local repair and recovery backups
+*.before-*
+*.backup
+*.bak
+*.encoding-backup
+*.recommendations-backup
+*.before_*
