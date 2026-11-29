@@ -47,3 +47,5 @@ desktop.ini
 *.encoding-backup
 *.recommendations-backup
 *.before_*
+
+database_backup/
