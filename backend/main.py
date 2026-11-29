@@ -1,4 +1,5 @@
-﻿from collections import defaultdict
+import os
+from collections import defaultdict
 
 from fastapi import FastAPI, Depends, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -36,6 +37,11 @@ app.add_middleware(
         "http://127.0.0.1:5175",
         "http://localhost:5176",
         "http://127.0.0.1:5176",
+        *[
+            origin.strip().rstrip("/")
+            for origin in os.getenv("FRONTEND_URL", "").split(",")
+            if origin.strip()
+        ],
     ],
     allow_credentials=True,
     allow_methods=["*"],

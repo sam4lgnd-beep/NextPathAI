@@ -1,5 +1,6 @@
 
 import os
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -20,12 +21,14 @@ security = HTTPBearer()
 JWT_SECRET = os.getenv("JWT_SECRET")
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
+REGISTRATION_CODE = os.getenv("REGISTRATION_CODE")
 
 
 class StudentRegistration(BaseModel):
     full_name: str = Field(min_length=2, max_length=150)
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
+    invitation_code: str = Field(min_length=16, max_length=128)
 
 
 class StudentLogin(BaseModel):
@@ -109,6 +112,11 @@ def get_current_student(
 
 @router.post("/register", status_code=201)
 def register_student(data: StudentRegistration):
+    if not REGISTRATION_CODE:
+        raise HTTPException(status_code=503, detail="Registration is temporarily unavailable.")
+    if not secrets.compare_digest(data.invitation_code, REGISTRATION_CODE):
+        raise HTTPException(status_code=403, detail="Invalid invitation code.")
+
     full_name = data.full_name.strip()
     email = str(data.email).strip().lower()
 
@@ -254,32 +262,3 @@ def get_my_profile(
     student: dict = Depends(get_current_student)
 ):
     return student
-@router.post("/reset-demo-password")
-def reset_demo_password():
-    new_password = "NextPath@2026"
-
-    hashed_password = password_hash.hash(new_password)
-
-    with engine.begin() as connection:
-        result = connection.execute(
-            text("""
-                UPDATE public.auth_identities
-                SET password_hash = :password_hash
-                WHERE user_id = (
-                    SELECT user_id
-                    FROM public.users
-                    WHERE email = 'demo.student.nextpath@example.com'
-                )
-                AND provider = 'local'
-                RETURNING identity_id
-            """),
-            {"password_hash": hashed_password}
-        ).first()
-
-    if not result:
-        raise HTTPException(
-            status_code=404,
-            detail="Demo Student account not found."
-        )
-
-    return {"message": "Demo password reset successfully."}

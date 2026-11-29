@@ -1,7 +1,7 @@
-﻿import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import './App.css'
 
-const API_URL = 'http://127.0.0.1:8000'
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
 interface Course {
   course_id: number
@@ -551,6 +551,7 @@ function App() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
+  const [invitationCode, setInvitationCode] = useState('')
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
   const [token, setToken] = useState(
     () => sessionStorage.getItem('nextpath_access_token') || ''
@@ -1128,6 +1129,7 @@ function App() {
           full_name: fullName.trim(),
           email: email.trim().toLowerCase(),
           password,
+          invitation_code: invitationCode.trim(),
         }),
       })
 
@@ -1139,6 +1141,7 @@ function App() {
 
       setAuthMode('login')
       setFullName('')
+      setInvitationCode('')
       setPassword('')
       setAuthSuccess(
         'Account created successfully. Please sign in with your new account.'
@@ -3389,8 +3392,18 @@ function App() {
                       autoComplete="name"
                       required
                     />
-                  )}
 
+                  )}
+<input
+  type="text"
+  placeholder="Invitation code"
+  value={invitationCode}
+  onChange={(event) => setInvitationCode(event.target.value)}
+  minLength={16}
+  maxLength={128}
+  autoComplete="off"
+  required
+/>
                   <input
                     type="email"
                     placeholder="Your email address"
